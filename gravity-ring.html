@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111211">
+<title>六角引力环 · 单词复习</title>
+<link rel="stylesheet" href="./gravity-ring.css">
+<script defer src="./vocabulary.js"></script>
+<script defer src="./progress.js"></script>
+<script defer src="./sound.js"></script>
+<script defer src="./gravity-ring.js"></script>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></symbol>
+<symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6-5 6"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.8"/></symbol>
+<symbol id="i-ccw" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.8 7.1M3 5.5V11h5.5"/></symbol>
+<symbol id="i-cw" viewBox="0 0 24 24"><path d="M21 11a9 9 0 1 0-2.8 7.1M21 5.5V11h-5.5"/></symbol>
+<symbol id="i-catch" viewBox="0 0 24 24"><path d="M4 11v6l3 3h10l3-3v-6M12 3v11m-4-4 4 4 4-4"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-mark" viewBox="0 0 32 32"><path d="M16 2 29 9.3v13.4L16 30 3 22.7V9.3zM16 7l8.6 4.9v8.2L16 25l-8.6-4.9v-8.2zM16 2v5m13 15.7-4.4-2.6M3 22.7l4.4-2.6"/></symbol>
+</svg>
+<div class="shell" id="app" data-screen="home">
+<header class="mast">
+<a class="back" href="./index.html" aria-label="返回游戏大厅"><svg><use href="#i-back"/></svg><span>游戏大厅</span></a>
+<div class="top-actions"><button id="sound" class="icon-btn" type="button" aria-label="关闭音效" aria-pressed="true" title="关闭音效"><svg><use href="#i-sound"/></svg></button><button id="pause" class="icon-btn" type="button" aria-label="暂停游戏" title="暂停（Esc）" hidden><svg><use href="#i-pause"/></svg></button></div>
+</header>
+<main class="workspace">
+<section class="intro" id="intro" aria-labelledby="home-title">
+
+<h1 id="home-title">六角引力环</h1>
+<p class="copy">旋转引力环，让正确的英文单词<br class="desk-break">接住飞来的中文释义。</p>
+<div class="setup">
+<div class="level-setup"><fieldset id="levels"><legend>词库等级</legend><div id="level-options"></div></fieldset><button type="button" class="speed-trigger" id="home-speed" aria-haspopup="dialog" aria-expanded="false" aria-controls="speed-menu"><span>来词速度 · 标准</span><svg><use href="#i-chevron"/></svg></button></div>
+<button id="start" class="primary" type="button">启动引力环<svg><use href="#i-next"/></svg></button>
+</div>
+</section>
+<section id="mission" class="mission" aria-labelledby="target" hidden>
+<div class="run-meta"><span id="run-level">A1</span><i></i><span id="count"></span></div>
+<div class="step-track" id="steps" aria-hidden="true"></div>
+<p class="prompt-caption">接住这个释义</p><h1 id="target"></h1>
+<p class="feedback" id="feedback" aria-live="polite" aria-atomic="true"></p>
+<div class="flight"><div class="flight-label"><span>抵达接收位</span><div class="timer-controls"><button id="game-speed" class="speed-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="speed-menu"><span>标准</span><svg><use href="#i-chevron"/></svg></button><strong id="timer"></strong></div></div><div class="time-track"><i id="timebar"></i></div></div>
+</section>
+<div class="instrument" id="instrument">
+<svg id="dial" viewBox="-270 -255 540 510" role="img" aria-label="六个英文词围成的可旋转引力环">
+<defs>
+<radialGradient id="field" cx=".38" cy=".28" r=".82" gradientUnits="objectBoundingBox"><stop stop-color="#3a3c3d"/><stop offset=".42" stop-color="#292a2b"/><stop offset=".8" stop-color="#181919"/><stop offset="1" stop-color="#131414"/></radialGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#77797a"/><stop offset=".22" stop-color="#c0c1be"/><stop offset=".46" stop-color="#3a3c3c"/><stop offset=".75" stop-color="#1c1d1e"/><stop offset="1" stop-color="#727575"/></linearGradient>
+<linearGradient id="facet" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#56595a"/><stop offset=".34" stop-color="#393b3b"/><stop offset=".8" stop-color="#2d3030"/><stop offset="1" stop-color="#232526"/></linearGradient>
+<linearGradient id="selected" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#5d5037"/><stop offset=".55" stop-color="#37342b"/><stop offset="1" stop-color="#272821"/></linearGradient>
+<linearGradient id="core" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#d0d3d3"/><stop offset=".48" stop-color="#929799"/><stop offset="1" stop-color="#414646"/></linearGradient>
+<linearGradient id="coreBright" x2="1" y2=".6" gradientUnits="objectBoundingBox"><stop stop-color="#e5e8e9"/><stop offset=".6" stop-color="#aeb3b4"/><stop offset="1" stop-color="#717677"/></linearGradient>
+<linearGradient id="coreDark" x2=".2" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#7a8081"/><stop offset=".63" stop-color="#393d3f"/><stop offset="1" stop-color="#181b1c"/></linearGradient>
+<linearGradient id="ember" x2=".75" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffe6af"/><stop offset=".49" stop-color="#ffc260"/><stop offset="1" stop-color="#b25f16"/></linearGradient>
+<filter id="signal-glow" filterUnits="userSpaceOnUse" x="-12" y="-225" width="24" height="240"><feGaussianBlur stdDeviation="2"/></filter>
+<filter id="shadow" x="-35%" y="-35%" width="170%" height="180%"><feDropShadow dx="1" dy="9" stdDeviation="8" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>
+<g id="frame"></g><g id="lanes"></g><g id="rotor"></g>
+<g id="gem" aria-hidden="true" filter="url(#shadow)">
+<path d="m0-58 52 29v58L0 58l-52-29v-58z" fill="#11130f" stroke="#73776a" stroke-width="1.2"/>
+<path d="m0-52 45 26-11 8-35-6z" fill="url(#coreBright)"/>
+<path d="m0-52-1 28-32 12-12-14z" fill="#828889"/>
+<path d="m45-26 0 51-13-7 2-36z" fill="#626869"/>
+<path d="m45 25-45 27-3-18 35-16z" fill="url(#coreDark)"/>
+<path d="m0 52-45-26 12-10 30 18z" fill="#777d7d"/>
+<path d="m-45 26 0-52 12 14v28z" fill="url(#coreBright)"/>
+<path d="m-1-24 35 6-11 28-26 24-30-18V-12z" fill="url(#core)"/>
+<path d="m-1-24 24 34 11-28z" fill="#959b9b"/>
+<path d="m-33 16 56-6-26 24z" fill="#575e60"/>
+<path d="m0-52 45 26m-78 42-12 10M-1-24l-32 12m56 22 11-28" fill="none" stroke="#e0e6e6" stroke-opacity=".55" stroke-width=".8"/>
+<path d="m0-10 9 5v10l-9 5-9-5V-5z" fill="#31352b" stroke="#767b68" stroke-width="1"/><path d="m0-6 5 3v6l-5 3-5-3v-6z" fill="url(#ember)"/>
+</g>
+<circle id="circuit-lock" r="170" pathLength="1" stroke-dasharray="1" fill="none" stroke="#ffc87d" stroke-width="1" opacity="0" aria-hidden="true"/><g id="charge-segments" aria-hidden="true"></g>
+<g id="capture-fx" aria-hidden="true" visibility="hidden" pointer-events="none">
+  <path id="core-light" d="m0-48 42 24v48L0 48l-42-24v-48z" fill="#ffd18b" opacity="0"/>
+  <g id="rim-sparks"></g>
+  <circle id="core-wave" fill="none" stroke="#ffd296" stroke-width="1.4"/>
+  <g id="charge-flight">
+    <line id="charge-glow" x1="0" y1="0" x2="0" y2="1" stroke="#ffae43" stroke-width="9" stroke-linecap="round" filter="url(#signal-glow)"/>
+    <line id="charge-tail" x1="0" y1="0" x2="0" y2="1" stroke="#ffc36f" stroke-width="3" stroke-linecap="round"/>
+    <circle id="charge-spark" r="2.7" fill="#fff1d5"/>
+  </g>
+</g>
+<g id="incoming" aria-hidden="true"><path id="incoming-tail"/><path id="incoming-marker"/><g id="incoming-label"><rect height="23" rx="4" y="-12"/><text y="1" text-anchor="middle" dominant-baseline="central"></text></g></g>
+</svg>
+</div>
+<div class="controls" id="controls" hidden><button id="left" class="rotate" type="button" aria-label="逆时针转一格" title="逆时针（←）"><svg><use href="#i-ccw"/></svg></button><button id="catch" class="primary" type="button"><span class="catch-verb">接收</span><strong id="aligned-word"></strong></button><button id="right" class="rotate" type="button" aria-label="顺时针转一格" title="顺时针（→）"><svg><use href="#i-cw"/></svg></button></div>
+<section class="results" id="results" aria-labelledby="result-title" hidden><div class="result-heading"><svg id="result-seal" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="28" fill="none" stroke="#3e423e"/><path id="seal-core" d="m0-9 7.8 4.5v9L0 9l-7.8-4.5v-9z" fill="#41433d" stroke="#acafa2"/><circle r="2.6" fill="#f6c47c"/></svg><h1 id="result-title" tabindex="-1">本轮完成</h1></div><p id="summary"></p><p id="streak-result" hidden></p><ul id="review-list"></ul><div class="result-actions"><button class="primary" id="next" type="button">再来一组<svg><use href="#i-next"/></svg></button><button class="secondary" id="redo" type="button">重练错词</button></div><button id="settings" class="text-action" type="button">返回选词库</button></section>
+</main>
+<footer class="base"><span>Oxford 3000</span><span id="foot-note">每局 6 词</span></footer>
+</div>
+<dialog id="speed-menu" aria-labelledby="speed-title"><div class="speed-panel"><p id="speed-title">来词速度</p><div id="speed-options" role="menu" aria-labelledby="speed-title"></div></div></dialog>
+<dialog id="pause-dialog" aria-labelledby="pause-title"><div class="dialog-body"><h2 id="pause-title">已暂停</h2><p>引力环会停在当前的位置。</p><button type="button" class="primary" id="continue">继续复习<svg><use href="#i-next"/></svg></button><button type="button" class="text-action" id="leave">结束本局</button></div></dialog>
+</body>
+</html>
