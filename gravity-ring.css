@@ -71,6 +71,7 @@ dialog{padding:0;color:#f0efe7;background:#242620;border:1px solid #55584c;borde
 .speed-trigger:hover,.speed-trigger[aria-expanded="true"]{color:var(--amber)}
 .speed-trigger svg{width:13px;height:13px;stroke-width:1.8}.level-setup .speed-trigger{position:absolute;right:0;top:0}
 .timer-controls{display:flex;align-items:center;gap:10px}.timer-controls .speed-trigger{color:#ccd0c4}.timer-controls strong{min-width:3.4ch;text-align:right}
+#accelerate{padding-inline:6px}#accelerate:not(:disabled):hover{color:var(--amber);background:#252822}
 #speed-menu{position:fixed;inset:auto;margin:0;padding:0;width:176px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;border:1px solid #52554b;background:#272a24;border-radius:9px;box-shadow:0 9px 24px #0007;z-index:10}
 #speed-menu::backdrop{background:transparent}.speed-panel{padding:6px}#speed-title{padding:5px 8px 3px;color:#aeb3a4;font-size:11px}
 .speed-option{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;border-radius:5px;padding:0 9px;background:transparent;color:#dbded3;font-size:14px;text-align:left}

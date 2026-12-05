@@ -91,17 +91,71 @@
   addEventListener('pageshow',syncEffects);
   addEventListener('orbit-sound-change',syncEffects);
   syncEffects();
-  const audio=new Audio();audio.preload='auto';let audioRequest=0;
-  function silence(){audioRequest++;audio.pause();audio.onerror=null;audio.onended=null;audio.onplaying=null;if('speechSynthesis'in window)window.speechSynthesis.cancel();$('listen').classList.remove('is-playing');}
+  const audio = new Audio();
+  audio.preload = 'auto';
+  const listenButton = $('listen');
+  const prepareMessage = '准备播放首词…';
+  const firstWordDelay = 1500;
+  let audioRequest = 0, firstWordTimer = 0;
+
+  function showFirstWordWait(waiting) {
+    const label = waiting ? '立即播放' : '重听';
+    listenButton.querySelector('span').textContent = label;
+    listenButton.setAttribute('aria-label', label);
+    for (const option of $('starfield').children) option.disabled = waiting;
+    if ($('hint').getAttribute('aria-pressed') !== 'true') {
+      $('hint-line').textContent = waiting ? prepareMessage : '';
+    }
+  }
+
+  function silence() {
+    if (firstWordTimer) {
+      clearTimeout(firstWordTimer);
+      firstWordTimer = 0;
+      showFirstWordWait(false);
+    }
+    audioRequest++;
+    audio.pause();
+    audio.onerror = null;
+    audio.onended = null;
+    audio.onplaying = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    listenButton.classList.remove('is-playing');
+  }
+
+  function prepareFirstWord() {
+    showFirstWordWait(true);
+    // Register playback on the Start gesture using the same element as the delayed word.
+    firstWordTimer = setTimeout(listen, firstWordDelay);
+    audio.src = './audio/lead-in.wav';
+    audio.play()?.catch(() => {});
+  }
+
   function announce(text){$('announce').textContent=text;}
   function listen(){
-    const word=state.round[state.index];if(!word||document.hidden)return;effects?.stop();silence();const id=audioRequest;let usedFallback=false;
+    const word = state.round[state.index];
+    if (!word || document.hidden) return;
+    effects?.stop();
+    silence();
+    if ($('hint').getAttribute('aria-pressed') !== 'true') $('hint-line').textContent = '';
+    const id = audioRequest;
+    let usedFallback = false;
     const started=()=>{if(id===audioRequest&&!state.answered)state.heard.add(word.en);};
-    const done=()=>{if(id===audioRequest)$('listen').classList.remove('is-playing');};
-    const failed=()=>{done();if(id===audioRequest&&state.screen==='play'&&!state.answered&&$('hint').getAttribute('aria-pressed')!=='true'){$('hint-line').textContent='暂时无法播放，可点眼睛查看拼写。';announce('暂时无法播放，可查看拼写。');}};
+    const done=()=>{if(id===audioRequest)listenButton.classList.remove('is-playing');};
+    const failed=()=>{
+      done();
+      if(id===audioRequest&&state.screen==='play'&&!state.answered&&$('hint').getAttribute('aria-pressed')!=='true'){
+        $('hint-line').textContent='可点「重听」再试，或查看拼写。';
+      }
+    };
     const fallback=()=>{if(id!==audioRequest||usedFallback)return;usedFallback=true;if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){failed();return;}try{const u=new SpeechSynthesisUtterance(word.en);u.lang='en-US';u.rate=.9;u.onstart=started;u.onend=done;u.onerror=failed;window.speechSynthesis.speak(u);}catch{failed();}};
-    $('listen').classList.add('is-playing');audio.onplaying=started;audio.onended=done;audio.onerror=fallback;
-    try{const path=api.audioURL(word.en);if(!path){fallback();return;}audio.src=path;audio.play().catch(fallback);}catch{fallback();}
+    listenButton.classList.add('is-playing');audio.onplaying=started;audio.onended=done;audio.onerror=fallback;
+    try {
+      const path=api.audioURL(word.en);
+      if(!path){fallback();return;}
+      audio.src=path;
+      audio.play().catch(error=>{if(error.name==='NotAllowedError')failed();else fallback();});
+    } catch {fallback();}
   }
   function options(word){const seen=new Set([word.zh]);const alternate=[];const pack=api.entries.filter(i=>i.level===state.level);for(const row of shuffled(pack)){if(row.en!==word.en&&!seen.has(row.zh)){seen.add(row.zh);alternate.push(row);if(alternate.length===2)break;}}return shuffled([word,...alternate]);}
   const svgNS = 'http://www.w3.org/2000/svg';
@@ -271,16 +325,19 @@
     unlockEffects();effects?.stop();silence();settleFlight(false);
     if(mode!=='wrong'){state.group=words.slice();state.missed=[];}
     Object.assign(state,{round:words.slice(),index:0,answers:[],mode,streak:0,bestStreak:0,hints:new Set(),heard:new Set(),outcome:null});
-    show('play');question();
+    const opening = state.screen === 'intro';
+    show('play');question(opening);
   }
   function newGroup(){if(!api){$('start').textContent='词库载入失败';announce('词库载入失败，请重新打开页面');return;}const old=state.group.filter(w=>w.level===state.level).map(w=>w.en);startRound(api.draw(state.level,6,old),'normal');}
-  function question(){
+  function question(opening = false){
     const word=state.round[state.index];state.answered=false;state.choices=options(word);$('play-level').textContent=`${state.level}  ·  ${state.mode==='wrong'?'错词回练':'单词听辨'}  ${state.index+1} / ${state.round.length}`;$('response').hidden=true;$('hint').hidden=false;$('hint').setAttribute('aria-pressed','false');$('hint-line').textContent='';$('starfield').replaceChildren();
     state.choices.forEach((row,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='answer';btn.dataset.choice=i;btn.setAttribute('aria-label',row.zh);const wrap=document.createElement('span');wrap.className='world-wrap';const c=document.createElement('canvas');c.width=c.height=230;c.setAttribute('aria-hidden','true');c.getContext('2d').drawImage(smallWorlds[i],0,0);wrap.append(c);const label=document.createElement('span');label.className='word-label';label.textContent=row.zh;const num=document.createElement('span');num.className='keynum';num.setAttribute('aria-hidden','true');num.textContent=String(i+1).padStart(2,'0');btn.append(wrap,label,num);btn.onclick=()=>answer(i);$('starfield').append(btn);});
-    updateTrack();$('listen').focus({preventScroll:true});listen();
+    updateTrack();listenButton.focus({preventScroll:true});
+    if (opening) prepareFirstWord();
+    else listen();
   }
   function answer(i){
-    if(state.screen!=='play'||state.answered||!state.choices[i])return;
+    if(state.screen!=='play'||state.answered||firstWordTimer||!state.choices[i])return;
     state.answered=true;
     silence();
     const word=state.round[state.index],ok=state.choices[i].en===word.en;
@@ -295,11 +352,11 @@
     const perfect=last && state.mode==='normal' && state.round.length===6 && state.streak===6 && !state.hints.size && state.heard.size===6;
     if(last){
       const record=window.OrbitProgress?.finish('star',state.bestStreak,{perfect,recovery});
-      state.outcome={perfect,newBest:record?.newBest===true,specialCadence:perfect||(recovery&&ok)};
+      state.outcome={perfect,newBest:record?.newBest===true};
     }
     const tone=!ok?'miss':recovery?'recovery':perfect?'perfect':state.streak===3?'combo':'normal';
     effects?.stop();
-    playEffect({normal:'hit',combo:'streak',recovery:'recover',perfect:'perfect',miss:'miss'}[tone]);
+    playEffect({normal:'hit',combo:'streak',recovery:'recover',perfect:'hit',miss:'miss'}[tone]);
     const buttons=[...$('starfield').querySelectorAll('.answer')];
     buttons.forEach((button,j)=>{
       button.disabled=true;
@@ -329,7 +386,6 @@
     silence();settleFlight();
     if(++state.index<state.round.length){question();return;}
     show('end');
-    if(!state.outcome?.specialCadence){effects?.stop();playEffect('complete');}
     const wrong=state.missed.length,correct=state.answers.filter(Boolean).length,recovery=state.mode==='wrong';
     let title='天鹅座已点亮',summary=`本轮点亮 ${correct} / ${state.round.length} 颗星。`;
     if(state.outcome?.perfect){title='六星全连';summary='六个单词都只听发音、一次答对。天鹅座已点亮。';}
@@ -344,6 +400,7 @@
     $('repeat-wrong').textContent=`复习错词 · ${wrong}`;
     $('new-group').className=wrong?'secondary':'primary';
     chart($('end-chart'),chartStatus(),-1,true,$('end').dataset.outcome);
+    playEffect(state.outcome?.perfect?'perfect':recovery&&!wrong?'restored':'complete');
     (wrong?$('repeat-wrong'):$('new-group')).focus({preventScroll:true});
     announce(`${title}，${summary} ${$('end-streak').textContent}`);
   }
@@ -358,11 +415,25 @@
     const visible=$('hint').getAttribute('aria-pressed')==='true';
     if(!visible)state.hints.add(state.round[state.index].en);
     $('hint').setAttribute('aria-pressed',String(!visible));
-    $('hint-line').textContent=visible?'':state.round[state.index].en;
+    $('hint-line').textContent=visible?(firstWordTimer?prepareMessage:''):state.round[state.index].en;
   };
   $('restart').onclick=()=>{
     effects?.stop();silence();settleFlight(false);state.round=[];state.answers=[];state.missed=[];show('intro');updateTrack();$('start').focus({preventScroll:true});
   };
   document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||state.screen!=='play'||e.repeat)return;if(!state.answered&&/^[123]$/.test(e.key)){e.preventDefault();answer(Number(e.key)-1);}else if(!state.answered&&e.code==='Space'&&(e.target===document.body||e.target===$('listen'))){e.preventDefault();listen();}else if(state.answered&&e.key==='Enter'&&e.target===document.body){e.preventDefault();next();}});
-  addEventListener('pagehide',()=>{effects?.stop();silence();settleFlight();});document.addEventListener('visibilitychange',()=>{if(document.hidden){effects?.stop();silence();settleFlight();}else syncEffects();});updateTrack();
+  function stopOnLeave() {
+    const skippedOpening = Boolean(firstWordTimer);
+    effects?.stop();
+    silence();
+    settleFlight();
+    if (skippedOpening && $('hint').getAttribute('aria-pressed') !== 'true') {
+      $('hint-line').textContent = '点「重听」播放首词。';
+    }
+  }
+  addEventListener('pagehide', stopOnLeave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopOnLeave();
+    else syncEffects();
+  });
+  updateTrack();
 })();

@@ -6,10 +6,11 @@
 <meta name="theme-color" content="#111211">
 <title>六角引力环 · 单词复习</title>
 <link rel="stylesheet" href="./gravity-ring.css">
+<script src="./tablet/view.js" data-game="gravity-ring"></script>
 <script defer src="./vocabulary.js"></script>
 <script defer src="./progress.js"></script>
-<script defer src="./sound.js"></script>
-<script defer src="./gravity-ring.js"></script>
+<script defer src="./sound.js?v=3"></script>
+<script defer src="./gravity-ring.js?v=2"></script>
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -21,6 +22,7 @@
 <symbol id="i-ccw" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.8 7.1M3 5.5V11h5.5"/></symbol>
 <symbol id="i-cw" viewBox="0 0 24 24"><path d="M21 11a9 9 0 1 0-2.8 7.1M21 5.5V11h-5.5"/></symbol>
 <symbol id="i-catch" viewBox="0 0 24 24"><path d="M4 11v6l3 3h10l3-3v-6M12 3v11m-4-4 4 4 4-4"/></symbol>
+<symbol id="i-accelerate" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8-12 6 6-6 6"/></symbol>
 <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="i-mark" viewBox="0 0 32 32"><path d="M16 2 29 9.3v13.4L16 30 3 22.7V9.3zM16 7l8.6 4.9v8.2L16 25l-8.6-4.9v-8.2zM16 2v5m13 15.7-4.4-2.6M3 22.7l4.4-2.6"/></symbol>
 </svg>
@@ -44,7 +46,7 @@
 <div class="step-track" id="steps" aria-hidden="true"></div>
 <p class="prompt-caption">接住这个释义</p><h1 id="target"></h1>
 <p class="feedback" id="feedback" aria-live="polite" aria-atomic="true"></p>
-<div class="flight"><div class="flight-label"><span>抵达接收位</span><div class="timer-controls"><button id="game-speed" class="speed-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="speed-menu"><span>标准</span><svg><use href="#i-chevron"/></svg></button><strong id="timer"></strong></div></div><div class="time-track"><i id="timebar"></i></div></div>
+<div class="flight"><div class="flight-label"><span>抵达接收位</span><div class="timer-controls"><button id="accelerate" class="speed-trigger" type="button" aria-label="加速当前来词" aria-keyshortcuts="Enter" title="加速当前来词（回车）"><svg aria-hidden="true"><use href="#i-accelerate"/></svg>加速</button><button id="game-speed" class="speed-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="speed-menu"><span>标准</span><svg><use href="#i-chevron"/></svg></button><strong id="timer"></strong></div></div><div class="time-track"><i id="timebar"></i></div></div>
 </section>
 <div class="instrument" id="instrument">
 <svg id="dial" viewBox="-270 -255 540 510" role="img" aria-label="六个英文词围成的可旋转引力环">

@@ -4,28 +4,45 @@
   const setting = 'ontrack.oxford-orbit.sound.v1';
   let enabled = true;
   try { enabled = localStorage.getItem(setting) !== '0'; } catch { /* In-memory setting. */ }
-  let context, master, noise, resuming, pending, wasRunning = false;
-  let lastTurn = -Infinity;
+  let context, master, resuming, pending, wasRunning = false;
   const active = new Set();
 
-  // Each line is a small score in D major: onset (seconds), semitones, duration, velocity.
-  // The sustained tonic at the end of the perfect cadence is deliberately longer than a regular hit.
+  // Notes are [start in seconds, semitones from the root, duration, velocity].
+  // Correct answers start with a quick confirmation, then resolve into a softer major chord.
   const scores = {
-    start:    [[0,-5,.11,.63],[.09,0,.19,.78]],
-    hit:      [[0,0,.22,1],[.105,7,.29,.85]],
-    streak:   [[0,0,.20,1],[.09,4,.19,.76],[.18,7,.22,.88],[.295,12,.32,.88]],
-    recover:  [[0,2,.28,.71],[.045,7,.28,.65],[.19,4,.31,.84],[.30,0,.40,1]],
-    perfect:  [[0,0,.19,.95],[.11,4,.19,.79],[.22,7,.23,.94],[.40,9,.16,.78],
-               [.51,7,.22,.80],[.65,4,.25,.72],[.76,12,.52,1]],
-    miss:     [[0,-5,.13,.57],[.09,-7,.18,.49]],
-    complete: [[0,7,.21,.81],[.14,4,.25,.74],[.31,0,.41,.92]],
+    start:    [[0,-3,.16,.54],[.075,0,.23,.68]],
+    hit:      [[0,2,.16,.78],[.074,7,.24,.89],[.191,12,.44,.78]],
+    lift:     [[0,4,.16,.79],[.071,9,.25,.91],[.195,12,.47,.81]],
+    streak:   [[0,4,.17,.80],[.064,7,.18,.81],[.139,9,.20,.85],
+               [.239,14,.27,.87],[.389,12,.47,.89]],
+    recover:  [[0,0,.17,.70],[.077,4,.19,.76],[.176,7,.28,.86],[.304,12,.39,.77]],
+    miss:     [[0,-5,.17,.39]],
+    complete: [[0,4,.18,.69],[.087,7,.19,.76],[.184,9,.20,.81],[.315,12,.42,.90]],
+    restored: [[0,0,.18,.70],[.092,4,.20,.77],[.201,7,.22,.86],[.343,12,.47,.92]],
+    perfect:  [[0,4,.17,.77],[.07,7,.18,.81],[.155,9,.21,.86],[.264,12,.26,.92],
+               [.426,16,.23,.80],[.56,14,.25,.74],[.71,12,.49,.94]],
   };
   const harmony = {
-    recover:  [[0,-5,.29,.44],[.30,-12,.42,.62],[.30,4,.35,.29]],
-    streak:   [[0,-12,.25,.48],[.295,4,.29,.35]],
-    perfect:  [[0,-12,.28,.58],[.40,-5,.24,.48],[.76,-12,.51,.73],
-               [.76,0,.46,.40],[.78,4,.43,.38],[.80,7,.40,.34]],
-    complete: [[.31,-12,.41,.59],[.33,4,.32,.30]],
+    hit:      [[.074,-12,.24,.33],[.198,4,.42,.44],[.219,7,.38,.34]],
+    lift:     [[.071,0,.25,.41],[.202,7,.43,.47],[.224,16,.38,.28]],
+    streak:   [[.064,-5,.27,.32],[.239,7,.31,.48],[.389,0,.45,.64],
+               [.408,4,.42,.46],[.433,7,.37,.36]],
+    recover:  [[.176,0,.28,.42],[.309,4,.37,.42],[.332,7,.33,.33]],
+    complete: [[.087,-5,.29,.42],[.315,-12,.41,.66],[.337,4,.36,.38],[.351,7,.30,.28]],
+    restored: [[0,-12,.27,.44],[.201,-5,.26,.44],[.343,-12,.45,.68],[.361,4,.41,.48]],
+    perfect:  [[0,-12,.30,.53],[.264,4,.32,.46],[.426,-5,.34,.49],[.56,2,.23,.32],
+               [.71,-12,.48,.74],[.727,0,.46,.60],[.748,4,.41,.42],[.769,7,.37,.31]],
+  };
+
+  // The ring adds a brief upper-register ping to the brighter capture and milestone notes.
+  const ringAccents = {
+    hit:      [[.076,19,.14,.32],[.221,24,.25,.28]],
+    lift:     [[.073,21,.15,.35],[.225,24,.27,.30]],
+    streak:   [[.145,21,.19,.43],[.257,26,.21,.40],[.421,24,.32,.44]],
+    recover:  [[.182,19,.19,.35],[.336,24,.22,.29]],
+    complete: [[.326,19,.27,.49]],
+    restored: [[.351,19,.30,.52]],
+    perfect:  [[.274,24,.23,.43],[.721,24,.39,.56]],
   };
 
   function voice(group, wave, pitch, when, duration, volume, attack, bend = 1) {
@@ -33,84 +50,79 @@
     osc.type = wave;
     osc.frequency.setValueAtTime(pitch * bend, when);
     if (bend !== 1) osc.frequency.exponentialRampToValueAtTime(pitch, when + duration * .45);
-    const g = env.gain, end = when + duration;
-    g.setValueAtTime(0, when);
-    g.linearRampToValueAtTime(volume, when + attack);
-    g.exponentialRampToValueAtTime(volume * .42, when + duration * .34);
-    g.exponentialRampToValueAtTime(.0001, end - .004);
-    g.linearRampToValueAtTime(0, end);
-    osc.connect(env); env.connect(group.bus);
-    schedule(group, osc, when, end, [env]);
-  }
+    const gain = env.gain, end = when + duration;
+    gain.setValueAtTime(0, when);
+    gain.linearRampToValueAtTime(volume, when + attack);
+    gain.exponentialRampToValueAtTime(volume * .46, when + duration * .37);
+    gain.exponentialRampToValueAtTime(.0001, end - .004);
+    gain.linearRampToValueAtTime(0, end);
+    osc.connect(env);
+    env.connect(group.bus);
 
-  function schedule(group, source, start, end, nodes) {
-    group.sources.add(source);
-    source.onended = () => {
-      source.disconnect();
-      nodes.forEach(node => node.disconnect());
-      group.sources.delete(source);
+    group.sources.add(osc);
+    osc.onended = () => {
+      osc.disconnect();
+      env.disconnect();
+      group.sources.delete(osc);
       if (!group.sources.size) { group.bus.disconnect(); active.delete(group); }
     };
-    source.start(start); source.stop(end);
+    osc.start(when);
+    osc.stop(end);
   }
 
-  function click(group, when, strength) {
-    if (!noise) {
-      noise = context.createBuffer(1, Math.ceil(context.sampleRate * .045), context.sampleRate);
-      const samples = noise.getChannelData(0);
-      let seed = 4819;
-      for (let i=0; i<samples.length; i++) {
-        seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
-        samples[i] = seed / 2147483648 - 1;
-      }
-    }
-    const src = context.createBufferSource(), filter = context.createBiquadFilter(), env = context.createGain();
-    src.buffer = noise; filter.type = 'bandpass'; filter.frequency.value = 1250; filter.Q.value = .77;
-    env.gain.setValueAtTime(0, when); env.gain.linearRampToValueAtTime(strength, when + .003);
-    env.gain.exponentialRampToValueAtTime(.0001, when + .038);
-    src.connect(filter); filter.connect(env); env.connect(group.bus);
-    schedule(group, src, when, when + .04, [filter, env]);
-  }
-
-  function note(group, mode, pitch, when, duration, velocity, supporting = false) {
+  function note(group, mode, pitch, when, duration, velocity, supporting) {
     if (supporting) {
-      voice(group, 'sine', pitch, when, duration, velocity * .18, .018);
+      voice(group, 'sine', pitch, when, duration, velocity * .14, .027);
     } else if (mode === 'star') {
-      voice(group, 'sine', pitch, when, duration, velocity * .32, .007);
-      voice(group, 'sine', pitch * 2.005, when, duration * .68, velocity * .083, .005);
-      voice(group, 'sine', pitch * 3.012, when, duration * .43, velocity * .037, .004);
+      voice(group, 'sine', pitch, when, duration, velocity * .30, .010);
+      voice(group, 'sine', pitch * 2.002, when, duration * .58, velocity * .060, .006);
+      voice(group, 'sine', pitch * 3, when, duration * .38, velocity * .014, .005);
     } else {
-      voice(group, 'triangle', pitch, when, duration, velocity * .32, .009, 1.024);
-      voice(group, 'sine', pitch * .5, when, duration * .89, velocity * .19, .010);
-      voice(group, 'sine', pitch * 2, when, duration * .42, velocity * .047, .005);
+      voice(group, 'triangle', pitch, when, duration, velocity * .28, .012);
+      voice(group, 'sine', pitch * .5, when, duration * .84, velocity * .075, .016);
+      voice(group, 'sine', pitch * 2, when, duration * .46, velocity * .031, .007);
     }
   }
 
-  function render({mode, cue, streak}) {
-    if (cue !== 'turn') {
-      for (const previous of active) {
-        if (previous.cue !== 'turn') release(previous);
-      }
+  function render({mode, cue, streak, direction}) {
+    for (const previous of active) {
+      if (cue !== 'turn' || previous.cue === 'turn') release(previous);
     }
     const start = context.currentTime + .006;
     const bus = context.createGain(), group = {bus, cue, start, sources:new Set()};
-    bus.connect(master); active.add(group);
-    const root = mode === 'star' ? 587.33 : 293.66;
-    const part = (line, supporting = false) => {
+    bus.connect(master);
+    active.add(group);
+
+    if (cue === 'turn') {
+      // A quick ratchet click followed by the lower sound of the next tooth locking in.
+      const pitch = direction < 0 ? 308 : 356;
+      voice(group, 'triangle', pitch, start, .093, .123, .006, 1.34);
+      voice(group, 'sine', pitch * 2.7, start, .039, .060, .004, 1.11);
+      voice(group, 'sine', pitch * .63, start + .043, .085, .079, .008, 1.14);
+      return;
+    }
+    if (cue === 'boost') {
+      voice(group, 'triangle', 520, start, .224, .165, .016, .37);
+      voice(group, 'sine', 1040, start + .042, .189, .11, .021, .41);
+      return;
+    }
+
+    const root = mode === 'star' ? 392 : 329.63;
+    const score = cue === 'hit' && streak >= 2 ? 'lift' : cue;
+    const part = (line, supporting) => {
       for (const [onset, semitones, duration, velocity] of line) {
         note(group, mode, root * 2 ** (semitones / 12), start + onset, duration, velocity, supporting);
       }
     };
-    if (cue === 'turn') {
-      click(group, start, .135);
-      voice(group, 'sine', mode === 'star' ? 390 : 174, start, .057, .083, .003, 1.31);
-      return;
+    const accents = mode === 'gravity' && ringAccents[score];
+    if (accents) {
+      bus.gain.value = 1.25;
+      for (const [onset, semitones, duration, velocity] of accents) {
+        voice(group, 'sine', root * 2 ** (semitones / 12), start + onset, duration, velocity * .19, .007);
+      }
     }
-    if (mode === 'gravity') click(group, start, cue === 'miss' ? .08 : .16);
-    part(scores[cue]);
-    if (harmony[cue]) part(harmony[cue], true);
-    if (cue === 'hit' && streak >= 2) part([[.053,4,.17,.47]]);
-    if (cue === 'hit' && streak >= 4) part([[.105,-5,.25,.43]], true);
+    part(scores[score], false);
+    if (harmony[score]) part(harmony[score], true);
   }
 
   function release(group) {
@@ -128,7 +140,6 @@
 
   function hush() {
     pending = null;
-    lastTurn = -Infinity;
     for (const group of active) release(group);
   }
 
@@ -168,11 +179,10 @@
   }
 
   function create(mode) {
-    function play(cue, {streak = 0} = {}) {
-      if (!enabled || document.hidden || (cue !== 'turn' && !Object.prototype.hasOwnProperty.call(scores, cue))) return;
-      const time = performance.now();
-      if (cue === 'turn') { if (time - lastTurn < 75) return; lastTurn = time; }
-      const event = {mode, cue, streak, time};
+    function play(cue, {streak = 0, direction = 0} = {}) {
+      if (!enabled || document.hidden ||
+          (cue !== 'turn' && cue !== 'boost' && !Object.prototype.hasOwnProperty.call(scores, cue))) return;
+      const event = {mode, cue, streak, direction, time:performance.now()};
       if (context?.state === 'running') { render(event); return; }
       if (navigator.userActivation?.isActive) unlock();
       if (context?.state === 'running') render(event);

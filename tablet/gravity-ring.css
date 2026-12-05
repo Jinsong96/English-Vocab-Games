@@ -1,0 +1,168 @@
+.shell {
+  --gutter: clamp(16px, 3.8vw, 54px);
+  padding: env(safe-area-inset-top) max(var(--gutter), env(safe-area-inset-right))
+    env(safe-area-inset-bottom) max(var(--gutter), env(safe-area-inset-left));
+}
+
+.mast, .base {
+  height: auto;
+  flex-shrink: 0;
+}
+
+.mast { min-height: 56px; }
+.base { min-height: 34px; }
+.back, .icon-btn { min-height: 48px; }
+.icon-btn { width: 48px; }
+
+#app .workspace {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  gap: clamp(6px, 1.7svh, 18px) clamp(20px, 4vw, 56px);
+  padding-block: clamp(8px, 2svh, 24px);
+  align-content: center;
+  align-content: safe center;
+}
+
+#app[data-screen="home"] .workspace { grid-template-areas: "intro" "dial"; }
+#app[data-screen="game"] .workspace { grid-template-areas: "mission" "dial" "controls"; }
+#app[data-screen="result"] .workspace { grid-template-areas: "results"; }
+
+#app .intro, #app .mission, #app .results, #app .controls, #app .instrument {
+  width: min(100%, 620px);
+  margin: 0;
+  justify-self: center;
+  align-self: center;
+}
+
+#app .intro { grid-area: intro; display: block; }
+#app .mission { grid-area: mission; }
+#app .results { grid-area: results; padding: 0; }
+#app .controls { grid-area: controls; }
+
+#app .instrument {
+  grid-area: dial;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 660px;
+}
+
+#app[data-screen="result"] .instrument { display: none; }
+
+#dial {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: min(48svh, 600px);
+}
+
+#app[data-screen="home"] #dial { max-height: min(42svh, 540px); }
+.dial-label { font-size: 16px; }
+.bearing { opacity: .72; }
+
+.intro h1 { font-size: clamp(32px, 6vw, 60px); }
+.intro .copy { margin-top: 8px; line-height: 1.55; }
+#app .intro .setup { display: block; margin: 14px 0 0; width: min(100%, 360px); }
+#app .intro .level-setup { position: relative; }
+.level-setup legend, .level-option span, .level-setup .speed-trigger { min-height: 48px; }
+#app .intro .level-setup .speed-trigger { right: 3px; top: 0; padding-inline: 8px; }
+#app .setup .primary { width: 100%; min-height: 48px; margin-top: 10px; }
+
+.mission .step-track { margin: 7px 0 12px; }
+.mission .prompt-caption { margin-top: 5px; }
+.mission h1 {
+  margin-top: 3px;
+  font-size: clamp(32px, 5.2vw, 58px);
+  line-height: 1.14;
+}
+.mission h1.long { font-size: clamp(26px, 4.2vw, 43px); }
+.mission .feedback { min-height: 1.5em; margin-top: 6px; font-size: 14px; }
+.mission .flight { width: 100%; max-width: 100%; margin-top: 8px; }
+.mission .flight-label { margin-top: 0; }
+.mission .time-track { margin-top: 5px; }
+.timer-controls strong { font-size: 14px; }
+
+#app .controls {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(48px, .55fr) minmax(0, 2.2fr) minmax(48px, .55fr) minmax(68px, .85fr);
+  gap: clamp(6px, 1.1vw, 12px);
+}
+
+.controls button { width: 100%; min-height: 52px; }
+.controls .rotate { padding: 0; }
+.controls .primary { padding: 4px 9px; flex-wrap: wrap; align-content: center; gap: 2px 8px; }
+.controls .primary strong { min-width: 0; }
+
+.controls #accelerate {
+  padding-inline: 8px;
+  border: 1px solid #665540;
+  border-radius: 7px;
+  background: #24211c;
+  color: #f0c990;
+  font-size: 14px;
+}
+
+.controls #accelerate:not(:disabled):is(:hover, :active) {
+  border-color: #ad8555;
+  background: #34291d;
+}
+
+.pause-speed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 0 0 8px 3px;
+  border-bottom: 1px solid #44453b;
+  font-size: 14px;
+  color: #d6d9cc;
+}
+
+.pause-speed #game-speed {
+  min-width: 68px;
+  min-height: 48px;
+  padding-inline: 9px;
+  border: 1px solid #55574c;
+  font-size: 14px;
+}
+
+#speed-options .speed-option, .result-actions button,
+.dialog-body .text-action, #settings { min-height: 48px; }
+
+@media (min-width: 680px) and (orientation: landscape) {
+  #app[data-screen="home"] .workspace {
+    grid-template-areas: "intro dial";
+    grid-template-columns: minmax(215px, .88fr) minmax(0, 1.48fr);
+  }
+
+  #app[data-screen="game"] .workspace {
+    grid-template-areas: "mission dial" "mission controls";
+    grid-template-columns: minmax(215px, .88fr) minmax(0, 1.48fr);
+    grid-template-rows: auto auto;
+  }
+
+  #app .intro, #app .mission { max-width: 380px; }
+  #app .controls { max-width: 570px; }
+  #dial { max-height: min(max(205px, calc(100svh - 184px)), 600px); }
+  #app[data-screen="home"] #dial { max-height: min(69svh, 560px); }
+}
+
+@media (max-width: 475px) {
+  .base { font-size: 11px; }
+  #foot-note { text-align: right; }
+  .controls .primary strong { font-size: 15px; }
+}
+
+@media (max-height: 525px) {
+  .mast { min-height: 48px; }
+  .base { min-height: 28px; }
+  .mission h1 { font-size: clamp(28px, 5vw, 40px); }
+  .mission .step-track { margin-bottom: 6px; }
+}
+
+@media (min-width: 680px) and (max-height: 525px) and (orientation: landscape) {
+  #dial { max-height: max(205px, calc(100svh - 162px)); }
+  .dial-label { font-size: 19px; }
+}

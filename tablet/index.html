@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0e11">
+  <title>单词复习 · 平板版 · OnTrack</title>
+  <link rel="stylesheet" href="./lobby.css">
+  <script defer src="../vocabulary.js"></script>
+  <script defer src="../progress.js"></script>
+  <script defer src="../gallery-progress.js"></script>
+  <script defer src="../cover-sky.js"></script>
+</head>
+<body>
+  <div class="frame">
+    <header class="mast">
+      <span class="brand">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="16" cy="16" r="8"/><ellipse cx="16" cy="16" rx="15" ry="4.3" transform="rotate(-34 16 16)"/>
+          <circle cx="27.7" cy="7.8" r="1.9" fill="currentColor"/>
+        </svg>
+        OnTrack
+      </span>
+      <a class="standard" href="../index.html">标准版</a>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>单词复习 <span>平板版</span></h1>
+        <p>A1–B2 · 每局 6 词</p>
+      </div>
+      <section class="games" aria-label="选择游戏">
+        <a class="game star" href="../star-hunt.html?view=tablet">
+          <div class="picture" aria-hidden="true"><canvas id="star-art"></canvas></div>
+          <div class="caption">
+            <div>
+              <h2>听音寻星</h2>
+              <p>听英文，点选对应的中文释义。</p>
+              <small id="star-record" hidden></small>
+            </div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </div>
+        </a>
+        <a class="game gravity" href="../gravity-ring.html?view=tablet">
+          <div class="picture" aria-hidden="true"><img src="../art/gravity.webp" alt="" width="1080" height="600"></div>
+          <div class="caption">
+            <div>
+              <h2>六角引力环</h2>
+              <p>转动词环，用英文接住中文。</p>
+              <small id="gravity-record" hidden></small>
+            </div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </div>
+        </a>
+      </section>
+
+      <details class="collection" id="collection">
+        <summary>
+          <svg class="collection-meter" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><circle id="collection-arc" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 12 12)"/>
+          </svg>
+          <span>我的词集</span>
+          <span class="collection-count"><b id="collected-count">0</b> / <span id="collection-total">96</span></span>
+          <svg class="disclose" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        </summary>
+        <div id="word-lists" class="word-lists"></div>
+      </details>
+    </main>
+  </div>
+</body>
+</html>

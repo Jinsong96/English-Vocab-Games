@@ -13,6 +13,8 @@ Both games track streaks, let you revisit missed words, and save progress on the
 
 Download or clone this repository and open `index.html` in a browser. The game includes its own audio and needs no build step.
 
+Open [the tablet lobby](tablet/index.html) for the touch layouts. Both layouts share the vocabulary and locally saved progress.
+
 ## Credits
 
 - Headwords and CEFR levels were selected from the [Oxford 3000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000). The Chinese prompts are part of this project.

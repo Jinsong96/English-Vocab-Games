@@ -10,13 +10,14 @@
   const sound = window.OrbitSound?.create('gravity');
   const speeds = [{id:'relaxed',label:'舒缓',seconds:15},{id:'standard',label:'标准',seconds:9},
     {id:'fast',label:'快速',seconds:6},{id:'challenge',label:'挑战',seconds:4}];
+  const acceleratedFlightTime=280;
   const speedKey='ontrack.oxford-orbit.gravity.speed';
   let speed=speeds[1];
   try { speed=speeds.find(option=>option.id===localStorage.getItem(speedKey)) || speed; } catch {}
   let captureTime=speed.seconds*1000, speedTrigger=null, speedOpenedAt=0;
   let level = 'A1', mode = 'home', phase = 'flight', wheel = [], deck = [], answers = [], step = 0;
   let lastGroup = [], direction = 0, ticks = 0, angle = 0, fromAngle = 0, startAngleAt = 0;
-  let remaining = captureTime, lastTimestamp = 0, feedbackTime = 0, raf = 0, paused = false;
+  let remaining = captureTime, flightRate = 1, lastTimestamp = 0, feedbackTime = 0, raf = 0, paused = false;
   let faceViews = [], badgeWidth = 40;
   let groupWords = [], wordStates = new Map(), recovery = false;
   let streak = 0, bestStreak = 0, previousBest = 0, hitFlight = null, roundReceipt = null;
@@ -193,7 +194,7 @@
     $('intro').hidden=which!=='home'; $('mission').hidden=which!=='game';
     $('controls').hidden=which!=='game'; $('pause').hidden=which!=='game';
     $('results').hidden=which!=='result';
-    $('foot-note').textContent=which==='game'?(matchMedia('(pointer:fine)').matches?'← → 旋转 · 空格接收':'左右旋转 · 点按接收'):'每局 6 词';
+    $('foot-note').textContent=which==='game'?(matchMedia('(pointer:fine)').matches?'← → 旋转 · 空格接收 · 回车加速':'左右旋转 · 点按接收'):'每局 6 词';
   }
   function loadPreview() {
     showScreen('home');
@@ -206,7 +207,7 @@
     buildWheel(sample);renderAngle(0);prepareSignal(sample[direction]);
   }
   function setButtons(disabled) {
-    for (const id of ['left','right','catch']) $(id).disabled=disabled;
+    for (const id of ['left','right','catch','accelerate']) $(id).disabled=disabled;
   }
   function progress() {
     $('count').textContent=(step+1)+' / '+deck.length;
@@ -218,7 +219,7 @@
   }
   function showTime() {
     $('timebar').style.transform='scaleX('+Math.max(0,remaining/captureTime)+')';
-    $('timer').textContent=Math.ceil(remaining/1000)+' s';
+    $('timer').textContent=Math.ceil(remaining/flightRate/1000)+' s';
   }
   function paintSpeed() {
     for(const id of ['home-speed','game-speed']){
@@ -235,18 +236,21 @@
     const top=innerHeight-anchor.bottom>=box.height+12?anchor.bottom+4:Math.max(8,anchor.top-box.height-4);
     menu.style.left=left+'px';menu.style.top=top+'px';
   }
+  function advanceFlight(elapsed) {
+    remaining=Math.max(0,remaining-elapsed*flightRate);
+    showTime();flightGraphic(1-remaining/captureTime);
+    if(!remaining)capture();
+  }
   function holdClock() {
     cancelAnimationFrame(raf);
     const elapsed=lastTimestamp?Math.max(0,performance.now()-lastTimestamp):0;
     lastTimestamp=0;
-    if(phase==='flight'){
-      remaining=Math.max(0,remaining-elapsed);showTime();flightGraphic(1-remaining/captureTime);
-      if(!remaining)capture();
-    }else feedbackTime=Math.max(0,feedbackTime-elapsed);
+    if(phase==='flight')advanceFlight(elapsed);
+    else feedbackTime=Math.max(0,feedbackTime-elapsed);
   }
   function openSpeed(button) {
-    if(speedTrigger||paused)return;
-    if(mode==='game')holdClock();
+    if(speedTrigger||(paused&&!button.closest('#pause-dialog')))return;
+    if(mode==='game'&&!paused)holdClock();
     speedTrigger=button;speedOpenedAt=performance.now();
     button.setAttribute('aria-expanded','true');$('speed-menu').showModal();locateSpeedMenu();
     $('speed-options').querySelector('[aria-checked="true"]').focus({preventScroll:true});
@@ -267,7 +271,9 @@
     const label=document.createElement('span'),duration=document.createElement('span');
     label.textContent=option.label;duration.textContent=option.seconds+' 秒';button.append(label,duration);
     button.onclick=()=>{
-      const fraction=remaining/captureTime;speed=option;captureTime=option.seconds*1000;remaining=fraction*captureTime;
+      const fraction=remaining/captureTime, nextTime=option.seconds*1000;
+      if(phase==='flight'&&flightRate>1)flightRate=Math.max(2,flightRate*nextTime/captureTime);
+      speed=option;captureTime=nextTime;remaining=fraction*captureTime;
       try{localStorage.setItem(speedKey,option.id);}catch{}
       paintSpeed();if(mode==='game'&&phase==='flight'){showTime();flightGraphic(1-fraction);}
       closeSpeed();
@@ -293,7 +299,7 @@
   window.addEventListener('resize',locateSpeedMenu);window.addEventListener('scroll',locateSpeedMenu,{passive:true});
   paintSpeed();
   function newSignal() {
-    phase='flight';remaining=captureTime;
+    phase='flight';remaining=captureTime;flightRate=1;
     hideImpact();
     delete scene.dataset.verdict;
     for (const {face} of faceViews) face.classList.remove('answer-face');
@@ -320,9 +326,20 @@
   function rotate(delta) {
     if(mode!=='game'||paused||speedTrigger||phase!=='flight')return;
     ticks+=delta;fromAngle=angle;startAngleAt=performance.now();
-    sound?.unlock();sound?.play('turn',{streak});
+    sound?.unlock();sound?.play('turn',{direction:delta});
     if(reduce.matches){renderAngle(ticks*60);}
     else renderAngle(angle);
+  }
+  function accelerate() {
+    if(mode!=='game'||paused||speedTrigger||phase!=='flight'||flightRate>1)return;
+    const now=performance.now();
+    advanceFlight(Math.max(0,now-lastTimestamp));
+    lastTimestamp=now;
+    if(phase!=='flight')return;
+    flightRate=Math.max(2,remaining/acceleratedFlightTime);
+    $('accelerate').disabled=true;
+    showTime();
+    sound?.play('boost');
   }
   function capture() {
     if(mode!=='game'||paused||speedTrigger||phase!=='flight')return;
@@ -361,14 +378,13 @@
     }
     $('timer').textContent=correct?(streak>=3?streak+' 连击':'已接收'):'可在结算后补回';
     $('timebar').style.transform='scaleX(0)';
-    const cue=!correct?'miss':roundReceipt?.perfect?'perfect':recovery?'recover':roundReceipt?'complete':streak===3||brokeRecord?'streak':'hit';
+    const cue=!correct?'miss':recovery?'recover':streak===3||brokeRecord?'streak':'hit';
     setButtons(true);sound?.play(cue,{streak});
   }
   function tick(now) {
     raf=0;if(mode!=='game'||paused||speedTrigger)return;
     const dt=lastTimestamp?Math.max(0,now-lastTimestamp):0;lastTimestamp=now;
     if(phase==='flight'){
-      remaining=Math.max(0,remaining-dt);
       if(startAngleAt&&angle!==ticks*60){
         const t=reduce.matches?1:Math.min(1,(now-startAngleAt)/265);
         // Travel quickly, pass the detent slightly, then settle back onto the tooth.
@@ -376,8 +392,7 @@
         renderAngle(fromAngle+(ticks*60-fromAngle)*snap);
         if(t>=1){startAngleAt=0;renderAngle(ticks*60);}
       }
-      showTime();flightGraphic(1-remaining/captureTime);
-      if(remaining===0)capture();
+      advanceFlight(dt);
     }else{
       feedbackTime-=dt;
       if(hitFlight)drawImpact(950-feedbackTime);
@@ -417,6 +432,7 @@
     redo.hidden=pending===0;redo.textContent='补回 '+pending+' 个词';
     next.className=pending?'secondary':'primary';redo.className=pending?'primary':'secondary';
     next.parentElement.insertBefore(pending?redo:next,pending?next:redo);
+    sound?.play(perfect?'perfect':recovery&&!pending?'restored':'complete');
     $('result-title').focus({preventScroll:true});
   }
   function pause() {
@@ -434,7 +450,7 @@
   $('pause').onclick=pause;$('continue').onclick=resume;
   $('pause-dialog').addEventListener('cancel',e=>{e.preventDefault();resume()});
   $('leave').onclick=()=>{sound?.stop();paused=false;$('pause-dialog').close();cancelAnimationFrame(raf);loadPreview();$('start').focus({preventScroll:true});};
-  $('left').onclick=()=>rotate(-1);$('right').onclick=()=>rotate(1);$('catch').onclick=capture;
+  $('left').onclick=()=>rotate(-1);$('right').onclick=()=>rotate(1);$('catch').onclick=capture;$('accelerate').onclick=accelerate;
   function syncSound(){
     const enabled=Boolean(sound?.enabled), label=enabled?'关闭音效':'开启音效';
     $('sound').querySelector('use').setAttribute('href',enabled?'#i-sound':'#i-muted');
@@ -443,10 +459,16 @@
   $('sound').onclick=()=>{if(!sound)return;const next=!sound.enabled;sound.setEnabled(next);if(next)sound.unlock();else sound.stop();syncSound();};
   window.addEventListener('orbit-sound-change',syncSound);syncSound();
   document.addEventListener('keydown',e=>{
-    if(mode!=='game'||paused||speedTrigger||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(mode!=='game'||paused||speedTrigger||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
     if(e.key==='Escape'){e.preventDefault();pause();return;}
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!e.repeat)rotate(e.key==='ArrowLeft'?-1:1);return;}
-    if(e.code==='Space'&&!e.repeat && !['game-speed','sound','pause'].includes(document.activeElement.id)){e.preventDefault();capture();}
+    const active=document.activeElement;
+    if(e.key==='Enter'&&!active.matches('a[href],button:not(#catch,#accelerate,.rotate)')){
+      e.preventDefault();
+      if(!e.repeat)accelerate();
+      return;
+    }
+    if(e.code==='Space'&&!e.repeat && !['game-speed','sound','pause','accelerate'].includes(active.id)){e.preventDefault();capture();}
   });
   function onLeavePage(){sound?.stop();if(mode==='game')pause();else if(speedTrigger)closeSpeed(false);}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)onLeavePage();});
@@ -455,7 +477,7 @@
   $('start').onclick=()=>{const list=wheel.slice();lastGroup=list.map(w=>w.en);startGame(list,list);};
   $('next').onclick=()=>{const list=dict.draw(level,6,lastGroup);lastGroup=list.map(w=>w.en);startGame(list,list);};
   $('redo').onclick=()=>{const missed=groupWords.filter(item=>wordStates.get(item.en)==='missed');if(missed.length)startGame(missed,wheel.slice(),true);};
-  $('settings').onclick=()=>{loadPreview();$('start').focus({preventScroll:true});};
+  $('settings').onclick=()=>{sound?.stop();loadPreview();$('start').focus({preventScroll:true});};
   function sizeDial() {
     $('dial').setAttribute('viewBox',shortDial.matches?'-217 -220 434 440':compact.matches?'-217 -247 434 494':'-270 -255 540 510');
     if(wheel.length&&mode!=='result'){
