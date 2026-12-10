@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f2e6">
+  <title>光栅卡社 · 晨光市集</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="tide.js"></script>
+  <script defer src="club.js"></script>
+</head>
+<body data-theme="market" data-screen="home">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="back-arrow" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="checkmark" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0a4.2 4.2 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm13 1 4 4m0-4-4 4"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"/></symbol>
+  </svg>
+
+  <header class="site-header shell">
+    <div class="header-leading"><a href="../" class="lobby-link" aria-label="返回游戏大厅" title="返回游戏大厅"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></a>
+      <button class="icon-button header-back" id="header-back" type="button" aria-label="返回拆包台" title="返回拆包台" hidden><svg aria-hidden="true"><use href="#back-arrow"/></svg></button>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">光栅卡社<small>LENTICULAR CLUB</small></span>
+      </div>
+    </div>
+    <nav aria-label="主导航">
+      <button class="nav-link" type="button" data-nav="album">卡册 <span id="nav-count">0</span></button>
+      <button class="icon-button" id="effects" type="button" aria-pressed="true" aria-label="关闭游戏音效" title="关闭游戏音效"><svg><use href="#sound"/></svg></button>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <div class="theme-switch" id="themes" role="group" aria-label="卡包主题">
+      <button type="button" data-theme-option="market" aria-pressed="true"><i aria-hidden="true"></i>晨光市集<span class="pack-ready" hidden>可开包</span></button>
+      <button type="button" data-theme-option="coast" aria-pressed="false"><i aria-hidden="true"></i>海岸假日<span class="pack-ready" hidden>可开包</span></button>
+      <button type="button" data-theme-option="storm" aria-pressed="false"><i aria-hidden="true"></i>风暴特辑<span class="pack-ready" hidden>可开包</span></button>
+    </div>
+    <section class="view" id="home" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="intro">
+          <h1 id="home-title" tabindex="-1">把单词<br><span>收进卡册。</span></h1>
+          <p id="home-description">先听、先看，再试着认回这 6 个词。<br>完成一轮，就拆一包晨光市集。</p>
+          <button class="primary" id="start" type="button">认识这包词 <svg><use href="#arrow"/></svg></button>
+          <p class="facts">每包 3 张 <i></i> Oxford 3000</p>
+        </div>
+
+        <div class="stage hero-stage" aria-hidden="true">
+          <div class="stage-photo"></div>
+          <div class="stage-grid"></div>
+          <div class="hero-caption"><span><i></i> <span data-theme-name>晨光市集</span></span><span data-theme-english>MORNING MARKET</span></div>
+          <div class="packet-wrap">
+            <div class="packet">
+              <div class="packet-crown">LENTICULAR CLUB</div>
+              <div class="packet-window"><div class="prism"></div></div>
+              <strong data-theme-name>晨光市集</strong><span class="packet-english" data-theme-english>MORNING MARKET</span>
+              <div class="packet-bottom"><b data-theme-number>02</b><i></i><span>3 CARDS</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section class="collection" aria-labelledby="home-collection">
+        <div class="collection-heading">
+          <div><h2 id="home-collection" data-theme-name>晨光市集</h2><p>已收藏 <span id="home-count">0 / 6</span></p></div>
+          <button class="text-button" type="button" data-nav="album">打开卡册 <svg><use href="#arrow"/></svg></button>
+        </div>
+        <div class="album-grid" id="preview-grid"></div>
+      </section>
+    </section>
+
+    <section class="view primer-view" id="primer" aria-labelledby="primer-title" hidden>
+      <div class="primer-content">
+        <div class="primer-art" aria-hidden="true">
+          <span class="primer-card"><svg><use id="primer-symbol" href="#sound"/></svg></span>
+        </div>
+        <h1 id="primer-title" tabindex="-1">先认识单词</h1>
+        <p id="primer-hint">听发音，看词义。</p>
+      </div>
+      <button class="primary" type="button" id="primer-start">开始学习</button>
+    </section>
+
+    <section class="view play-view learn-view" id="learn" aria-labelledby="learn-title" hidden>
+      <div class="play-copy">
+        <div class="progress-bars" id="learn-progress" aria-hidden="true"></div>
+        <p class="quiz-count" id="learn-count"></p>
+        <h1 id="learn-title" tabindex="-1">先认识这三个词</h1>
+        <p>听一遍，看看它的意思。</p>
+      </div>
+      <div class="learn-console" id="learn-console">
+        <div class="learn-card" id="learn-card">
+          <img id="learn-picture" src="assets/study-orange.webp" alt="" width="450" height="450" draggable="false">
+          <div class="learn-word">
+            <div><h2 lang="en" id="learn-english"></h2><p id="learn-chinese"></p></div>
+            <button class="icon-button" id="learn-replay" type="button" aria-label="重听单词"><svg><use href="#sound"/></svg></button>
+          </div>
+          <details id="learn-example"><summary>看例句</summary><p lang="en" id="learn-sentence"></p><p id="learn-translation"></p></details>
+        </div>
+        <div class="console-end">
+          <button class="text-button" id="learn-back" type="button">上一词</button>
+          <button class="primary" id="learn-next" type="button">下一个词 <svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view play-view" id="quiz" aria-labelledby="quiz-title" hidden>
+      <div class="play-copy">
+        <div id="progress-bars" class="progress-bars" aria-hidden="true"></div>
+        <p class="quiz-count"><span id="quiz-count"></span><span id="quiz-streak" hidden></span></p>
+        <h1 id="quiz-title" tabindex="-1">找到对应的英文</h1>
+        <p id="quiz-description">复习完成就能开包。</p>
+      </div>
+      <div class="quiz-console">
+        <div class="question">
+          <p id="question-mode">中文提示</p>
+          <div id="quiz-prompt" aria-live="polite"></div>
+          <button type="button" class="text-button" id="study-hint" aria-controls="quiz-hint" aria-expanded="false">再看一眼</button>
+          <p id="quiz-hint" hidden></p>
+        </div>
+        <div id="answers" class="answers"></div>
+        <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+        <div class="console-end">
+          <button class="text-button" type="button" id="skip-retry" hidden>去拆包</button>
+          <button class="primary" type="button" id="quiz-next" hidden>继续 <svg><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view opening-view" id="opening" aria-labelledby="opening-title" hidden>
+      <div class="opening-copy">
+        <h1 id="opening-title" tabindex="-1">晨光市集</h1>
+        <p id="opening-note"></p>
+      </div>
+      <div class="stage opening-stage" id="opening-stage">
+        <div class="stage-photo"></div>
+        <div class="stage-grid"></div>
+        <div class="opening-packet" id="packet-area">
+          <div class="packet" aria-hidden="true">
+            <div class="packet-crown">LENTICULAR CLUB</div>
+            <div class="packet-window"><div class="prism"></div></div>
+            <strong data-theme-name>晨光市集</strong><span class="packet-english" data-theme-english>MORNING MARKET</span>
+            <div class="packet-bottom"><b data-theme-number>02</b><i></i><span>3 CARDS</span></div>
+          </div>
+          <button type="button" id="tear" aria-label="撕开封边"><span></span><svg><use href="#arrow"/></svg></button>
+        </div>
+        <div id="pulled-cards" class="pulled-cards" hidden></div>
+      </div>
+      <div class="opening-end">
+        <p id="opening-hint">沿封边横划，也可点按打开。</p>
+        <button class="primary" type="button" id="open-pack">撕开卡包 <svg><use href="#arrow"/></svg></button>
+        <button class="primary" type="button" id="finish-pack" hidden>打开卡册 <svg><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+
+    <section class="view collection album-view" id="album" aria-labelledby="album-title" hidden>
+      <div class="collection-heading">
+        <div><h1 id="album-title" tabindex="-1">我的卡册</h1><p id="album-count"></p></div>
+        <button class="primary" id="album-start" type="button">认识这包词 <svg><use href="#arrow"/></svg></button>
+      </div>
+      <div id="album-grid" class="album-grid"></div>
+    </section>
+  </main>
+
+  <footer class="shell page-footer"><span>光栅卡社</span><span>Oxford 3000 · 词卡试玩</span></footer>
+
+  <dialog id="card-dialog" aria-labelledby="card-title">
+    <div class="dialog-shell">
+      <button class="icon-button close-button" id="close-card" type="button" aria-label="关闭词卡"><svg><use href="#close"/></svg></button>
+      <div id="dialog-content"></div>
+    </div>
+  </dialog>
+  <div class="sr-only" id="announce" role="status"></div>
+
+  <template id="arrow-template"><svg aria-hidden="true"><use href="#arrow"/></svg></template>
+  <template id="replay-template"><svg aria-hidden="true"><use href="#sound"/></svg></template>
+</body>
+</html>

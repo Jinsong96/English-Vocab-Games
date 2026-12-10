@@ -1,21 +1,23 @@
-# English Vocab Games
+# English Vocab Games · 单词游戏厅
 
-Two short browser games for reviewing English words with Chinese meanings. Each round uses six words drawn from a 96-word sample across CEFR A1–B2.
+[打开单词游戏厅](https://vocab-arcade-jade.vercel.app/)
 
-| Game | How to play |
+四款适合手机和桌面的英语单词游戏，从大厅选择即可开始。
+
+| 游戏 | 玩法 |
 | --- | --- |
-| [Star Hunt · 听音寻星](star-hunt.html) | Listen to a word and select the star with the matching English spelling. Replay the word any time before answering. |
-| [Gravity Ring · 六角引力环](gravity-ring.html) | Rotate the ring to align the English word with the incoming Chinese meaning. Choose 15, 9, 6, or 4 seconds per word. |
+| 听音寻星 · Star Hunt | 听英文发音，选对应中文，点亮星座。 |
+| 六角引力环 · Gravity Ring | 转动词环，让英文对准来词的中文含义。 |
+| 光栅卡社 · Lenticular Club | 先认识词，再复习，拆包收藏主题词卡。 |
+| 海岸拍立得 · Coast Instant | 听英文指令，在海滩拍照，把照片收进相册。 |
 
-Both games track streaks, let you revisit missed words, and save progress on the device. Game sound effects can be muted independently of the spoken English.
+## 在本地运行
 
-## Play locally
+从仓库根目录运行 `python3 -m http.server 8000 --directory public`，然后打开 [http://localhost:8000/](http://localhost:8000/)。
 
-Download or clone this repository and open `index.html` in a browser. The game includes its own audio and needs no build step.
+四款游戏是静态网页，语音和图片随项目提供。Vercel 直接部署 `public/`。游戏进度和收藏保存在当前浏览器。
 
-Open [the tablet lobby](tablet/index.html) for the touch layouts. Both layouts share the vocabulary and locally saved progress.
+## 词汇和语音
 
-## Credits
-
-- Headwords and CEFR levels were selected from the [Oxford 3000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000). The Chinese prompts are part of this project.
-- English pronunciation clips were synthesized with [Piper's US English LJSpeech voice](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD), trained on the public-domain [LJ Speech Dataset](https://keithito.com/LJ-Speech-Dataset/).
+- 《听音寻星》《六角引力环》使用 96 个来自 [Oxford 3000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000) 的 A1–B2 示例词汇，中文释义由本项目提供。
+- 这两款游戏的单词发音由 [Piper 的美式英语 LJSpeech 模型](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD) 合成，该模型使用公有领域的 [LJ Speech 数据集](https://keithito.com/LJ-Speech-Dataset/)。

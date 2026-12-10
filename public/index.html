@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11141e">
+  <meta name="description" content="在四款小游戏里复习英语单词。听音寻星、六角引力环、光栅卡社、海岸拍立得。">
+  <title>单词游戏厅</title>
+  <link rel="icon" href="arcade.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lobby.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+  </svg>
+  <main class="lobby" aria-labelledby="lobby-title">
+    <header class="lobby-header">
+      <img src="arcade.svg" width="52" height="52" alt="">
+      <h1 id="lobby-title">单词游戏厅</h1>
+      <p>选一款，玩一轮英语单词。</p>
+    </header>
+
+    <ul class="game-list" aria-label="选择游戏">
+      <li>
+        <a class="game stars" href="star-hunt.html" aria-labelledby="star-name" aria-describedby="star-description">
+          <div class="cover"><img src="covers/stars.webp" width="720" height="480" alt=""></div>
+          <div class="game-copy">
+            <h2 id="star-name">听音寻星</h2>
+            <p id="star-description">听英文，选释义，点亮星座。</p>
+            <span class="play" aria-hidden="true"><svg><use href="#play"/></svg></span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="game ring" href="gravity-ring.html" aria-labelledby="ring-name" aria-describedby="ring-description">
+          <div class="cover"><img src="covers/ring.webp" width="720" height="480" alt=""></div>
+          <div class="game-copy">
+            <h2 id="ring-name">六角引力环</h2>
+            <p id="ring-description">转动引力环，对齐来词。</p>
+            <span class="play" aria-hidden="true"><svg><use href="#play"/></svg></span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="game cards" href="lenticular-club/" aria-labelledby="cards-name" aria-describedby="cards-description">
+          <div class="cover"><img src="covers/cards.webp" width="720" height="480" alt=""></div>
+          <div class="game-copy">
+            <h2 id="cards-name">光栅卡社</h2>
+            <p id="cards-description">先认识，再复习，拆包收词卡。</p>
+            <span class="play" aria-hidden="true"><svg><use href="#play"/></svg></span>
+          </div>
+        </a>
+      </li>
+      <li>
+        <a class="game coast" href="coast-instant/" aria-labelledby="coast-name" aria-describedby="coast-description">
+          <div class="cover"><img src="covers/coast.webp" width="720" height="480" alt=""></div>
+          <div class="game-copy">
+            <h2 id="coast-name">海岸拍立得</h2>
+            <p id="coast-description">听指令，到海滩拍三张照片。</p>
+            <span class="play" aria-hidden="true"><svg><use href="#play"/></svg></span>
+          </div>
+        </a>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

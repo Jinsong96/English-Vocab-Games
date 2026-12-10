@@ -14,9 +14,9 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     const back = document.querySelector('a.back');
-    back.href = new URL('index.html', script.src).href;
-    back.querySelector('span').textContent = '平板大厅';
-    back.setAttribute('aria-label', '返回平板大厅');
+    back.href = new URL('../', script.src).href;
+    back.querySelector('span').textContent = '游戏大厅';
+    back.setAttribute('aria-label', '返回游戏大厅');
     document.title += ' · 平板版';
 
     if (game === 'gravity-ring') {
